@@ -86,6 +86,17 @@ button.pri{background:var(--hem);color:var(--bg)}
 .cols ul{margin:6px 0 0;padding-left:18px}
 .cols li{margin-bottom:6px;font-size:15px}
 h4{font-size:15px;margin:10px 0 0}
+.tri{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
+.xs{display:grid;gap:12px}
+details{border:1.5px solid var(--ln);border-radius:16px;background:var(--bg)}
+summary{cursor:pointer;list-style:none;min-height:56px;padding:14px 52px 14px 20px;position:relative;font-weight:700;font-size:18px;line-height:1.3}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:22px;top:22px;width:10px;height:10px;border-right:2.5px solid var(--hem);border-bottom:2.5px solid var(--hem);transform:rotate(45deg);transition:transform .2s}
+details[open]>summary::after{transform:rotate(-135deg);top:27px}
+summary small{display:block;font-weight:400;font-size:13px;color:var(--mu);margin-top:2px}
+summary:focus-visible{outline:3px solid var(--eos);outline-offset:2px;border-radius:16px}
+details>:not(summary){margin:0 20px 20px}
+.sexf{max-width:360px}
 .ref{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -100,7 +111,7 @@ footer{font-size:14px;color:var(--mu);border-top:1px solid var(--ln)}
 footer a{color:var(--hem)}
 #bar{display:none}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}#out{position:static;order:-1}.ref{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.pair,.cols{grid-template-columns:minmax(0,1fr)}.ladder div{font-size:12px;padding:6px 5px}table{font-size:13px}th,td{padding:6px 4px}.card{padding:16px}
+@media(max-width:600px){.pair,.cols,.tri{grid-template-columns:minmax(0,1fr)}details>:not(summary){margin:0 12px 16px}summary{padding-left:16px}.ladder div{font-size:12px;padding:6px 5px}table{font-size:13px}th,td{padding:6px 4px}.card{padding:16px}
 #bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:center;text-align:center;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--hem);color:var(--bg);font-weight:700;font-size:15px;transform:translateY(110%);transition:transform .2s}
 #bar.show{transform:none}body{padding-bottom:64px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -109,7 +120,7 @@ footer a{color:var(--hem)}
 <body>
 <header class="band"><div class="wrap">
 <h1>Calcolatore rischio NMIBC</h1>
-<p>Gruppo di rischio EAU 2021 e progressione a 1, 5 e 10 anni, recidiva con EORTC 2006, stime per i pazienti in BCG (CUETO, EORTC 2016) e gestione secondo le linee guida EAU 2026.</p>
+<p>Gruppo di rischio EAU 2021, progressione a malattia muscolo-invasiva a 1, 5 e 10 anni e gestione secondo le linee guida EAU 2026.</p>
 </div></header>
 
 <main class="band"><div class="wrap main">
@@ -128,20 +139,17 @@ footer a{color:var(--hem)}
 <input type="radio" name="age" id="ageA" value="a"><label for="ageA">&lt; 60</label>
 <input type="radio" name="age" id="ageB" value="b"><label for="ageB">60–70</label>
 <input type="radio" name="age" id="ageC" value="c"><label for="ageC">&gt; 70</label></div></fieldset>
-<fieldset><legend>Sesso <small>(solo CUETO)</small></legend><div class="seg">
-<input type="radio" name="sex" id="sexM" value="M"><label for="sexM">Maschio</label>
-<input type="radio" name="sex" id="sexF" value="F"><label for="sexF">Femmina</label></div></fieldset>
-</div>
-<fieldset><legend>Stato del tumore</legend><div class="seg">
-<input type="radio" name="rec" id="rec0" value="0"><label for="rec0">Primario</label>
-<input type="radio" name="rec" id="rec1" value="1"><label for="rec1">Recidivo ≤ 1/anno</label>
-<input type="radio" name="rec" id="rec2" value="2"><label for="rec2">Recidivo &gt; 1/anno</label></div></fieldset>
-<div class="pair">
 <fieldset><legend>Numero di tumori</legend><div class="seg">
 <input type="radio" name="num" id="num1" value="1"><label for="num1">1</label>
 <input type="radio" name="num" id="num2" value="2"><label for="num2">2–3</label>
 <input type="radio" name="num" id="num4" value="4"><label for="num4">4–7</label>
 <input type="radio" name="num" id="num8" value="8"><label for="num8">≥ 8</label></div></fieldset>
+</div>
+<fieldset><legend>Stato del tumore</legend><div class="seg">
+<input type="radio" name="rec" id="rec0" value="0"><label for="rec0">Primario</label>
+<input type="radio" name="rec" id="rec1" value="1"><label for="rec1">Recidivo ≤ 1/anno</label>
+<input type="radio" name="rec" id="rec2" value="2"><label for="rec2">Recidivo &gt; 1/anno</label></div></fieldset>
+<div class="tri">
 <fieldset><legend>Diametro massimo</legend><div class="seg">
 <input type="radio" name="big" id="big0" value="0"><label for="big0">&lt; 3 cm</label>
 <input type="radio" name="big" id="big1" value="1"><label for="big1">≥ 3 cm</label></div></fieldset>
@@ -156,7 +164,7 @@ footer a{color:var(--hem)}
 <input type="radio" name="g04" id="g04n" value=""><label for="g04n">Non disponibile</label>
 <input type="radio" name="g04" id="g04l" value="LG"><label for="g04l">LMP-LG</label>
 <input type="radio" name="g04" id="g04h" value="HG"><label for="g04h">HG</label></div></fieldset>
-<fieldset><legend>Grado WHO 1973 <small>(necessario per EORTC e CUETO)</small></legend><div class="seg">
+<fieldset><legend>Grado WHO 1973</legend><div class="seg">
 <input type="radio" name="g73" id="g73n" value=""><label for="g73n">Non disponibile</label>
 <input type="radio" name="g73" id="g731" value="G1"><label for="g731">G1</label>
 <input type="radio" name="g73" id="g732" value="G2"><label for="g732">G2</label>
@@ -178,12 +186,20 @@ footer a{color:var(--hem)}
 </div></main>
 
 <section class="band" style="background:var(--pn)"><div class="wrap">
-<h2>Recidiva, pazienti in BCG e gestione</h2>
-<div class="more" id="more"></div>
-<p class="hint">Nelle validazioni esterne EORTC e CUETO discriminano poco e tendono a sovrastimare il rischio, soprattutto nei pazienti ad alto rischio. Per la progressione il modello raccomandato dalle linee guida è EAU 2021.</p>
+<h2>Gestione secondo le linee guida EAU 2026</h2>
+<div id="plan"></div>
 </div></section>
 
-<section class="band"><div class="wrap ref">
+<section class="band"><div class="wrap xs">
+<details id="xm"><summary>Altri modelli: recidiva e pazienti in BCG<small>EORTC 2006 · CUETO 2009 · EORTC 2016. Richiedono il grado WHO 1973.</small></summary>
+<fieldset class="sexf"><legend>Sesso <small>(solo CUETO)</small></legend><div class="seg">
+<input type="radio" form="f" name="sex" id="sexM" value="M"><label for="sexM">Maschio</label>
+<input type="radio" form="f" name="sex" id="sexF" value="F"><label for="sexF">Femmina</label></div></fieldset>
+<div class="more" id="more"></div>
+<p class="hint">Nelle validazioni esterne EORTC e CUETO discriminano poco e tendono a sovrastimare il rischio, soprattutto nei pazienti ad alto rischio. Per la progressione il modello raccomandato dalle linee guida è EAU 2021.</p>
+</details>
+<details id="xr"><summary>Tabelle EAU 2021 di riferimento<small>Probabilità di progressione per gruppo e composizione dei gruppi.</small></summary>
+<div class="ref">
 <div>
 <h2>Probabilità di progressione EAU 2021</h2>
 <div class="scroll"><table id="pt"></table></div>
@@ -199,6 +215,8 @@ footer a{color:var(--hem)}
 <li><span class="dot" style="--c:var(--g3)"></span><b>Molto alto</b>: Ta HG/G3 + CIS con 3 fattori; T1 G2 + CIS con ≥ 2 fattori; T1 HG/G3 + CIS con ≥ 1 fattore; T1 HG/G3 senza CIS con 3 fattori. Inoltre CIS dell'uretra prostatica, LVI, varianti micropapillare, plasmocitoide, sarcomatoide, neuroendocrina.</li>
 </ul>
 </div>
+</div>
+</details>
 </div></section>
 
 <footer class="band"><div class="wrap">
@@ -275,7 +293,7 @@ L:{t:['Una instillazione immediata di chemioterapia endovescicale dopo la TURBT 
 I:{t:['Chemioterapia endovescicale (schema ottimale non definito, al massimo 1 anno): prima scelta ragionevole nella maggior parte dei pazienti (forte).','In alternativa BCG a dose piena per 1 anno: induzione più 3 instillazioni settimanali a 3, 6 e 12 mesi (forte).','Scegliere in base al rischio individuale di recidiva e progressione, all\'efficacia e agli effetti collaterali.'],f:['Cistoscopia a 3 mesi, poi schema intermedio individualizzato (debole); la tab. 8.2 indica ogni 6 mesi per 2 anni, poi annuale.','Se il tumore è HG/G3, seguire lo schema dell\'alto rischio.']},
 H:{t:['BCG a dose piena per 1–3 anni: induzione più 3 instillazioni settimanali a 3, 6, 12, 18, 24, 30 e 36 mesi, discutendo la cistectomia radicale immediata (forte).','Discussione in riunione multidisciplinare (forte).','Nei pazienti BCG-naïve selezionati discutere benefici e rischi dell\'aggiunta di sasanlimab o durvalumab al BCG con mantenimento (forte, novità 2026).'],f:FUH},
 V:{t:['Proporre la cistectomia radicale oppure BCG a dose piena per 1–3 anni, in particolare se il paziente rifiuta o non è candidabile alla chirurgia (forte).','Discussione in riunione multidisciplinare (forte).'],f:FUH}};
-const f=document.getElementById('f'),out=document.getElementById('out'),more=document.getElementById('more'),bar=document.getElementById('bar'),KEY='nmibc-calc-v2';
+const f=document.getElementById('f'),out=document.getElementById('out'),more=document.getElementById('more'),plan=document.getElementById('plan'),bar=document.getElementById('bar'),KEY='nmibc-calc-v2';
 const EX={age:'c',sex:'M',rec:'0',num:'1',big:'1',stage:'T1',cis:'0',g04:'HG',g73:'G3',cmp:'1',mus:'1'};
 const it=s=>String(s).replace('.',',');
 const read=()=>{const d={};for(const el of f.elements){if(!el.name)continue;if(el.type==='checkbox')d[el.name]=el.checked;else if(el.checked)d[el.name]=el.value}return d};
@@ -289,7 +307,7 @@ const yr=(a,b)=>[['1 anno',a],['5 anni',b]];
 const card=(cls,title,scope,body)=>'<article class="card '+cls+'"><h3>'+title+'</h3><p class="scope">'+scope+'</p>'+body+'</article>';
 function planCard(k,extra,turbt){
   const p=PLAN[k];
-  return card('wide','Cosa fare · gruppo '+G[k].toLowerCase(),'Raccomandazioni EAU 2026 per il gruppo di rischio, con la forza della raccomandazione.',turbt+'<div class="cols"><div><h4>Terapia adiuvante</h4><ul>'+p.t.concat(extra).map(x=>'<li>'+x+'</li>').join('')+'</ul></div><div><h4>Follow-up</h4><ul>'+p.f.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div>');
+  return card('wide','Rischio '+G[k].toLowerCase(),'Tra parentesi la forza della raccomandazione.',turbt+'<div class="cols"><div><h4>Terapia adiuvante</h4><ul>'+p.t.concat(extra).map(x=>'<li>'+x+'</li>').join('')+'</ul></div><div><h4>Follow-up</h4><ul>'+p.f.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div>');
 }
 function turbtBox(d,lowTa){
   const r=reTurbt({cmp:d.cmp,mus:d.mus,stage:d.stage,lowTa,pcis:false});
@@ -314,7 +332,7 @@ function render(){
   const hide=d.pcis&&!d.vh1&&!d.vh2&&!d.vh3&&!d.oth;
   for(const n of['num','big','stage','cis','g04','g73','cmp','mus'])for(const el of f.elements[n])el.disabled=hide;
   try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
-  let html='',bt='',on=[],mh='';
+  let html='',bt='',on=[],mh='',ph='';
   const direct=d.vh1||d.vh2||d.vh3?['V','Assegnazione diretta: '+[d.vh1&&'CIS dell\'uretra prostatica',d.vh2&&'invasione linfovascolare',d.vh3&&'variante istologica ad alto rischio'].filter(Boolean).join(', ')]:d.oth?['X']:d.pcis?['H','CIS primario isolato: alto rischio per definizione']:null;
   if(direct&&direct[0]==='X'){
     html='<div class="card"><div class="sys"><span>Assegnazione diretta</span></div><div class="grp" style="color:var(--mu)">Non classificabile</div><p class="rule">Per le varianti istologiche diverse da micropapillare, plasmocitoide, sarcomatoide e neuroendocrina i dati sono insufficienti per assegnare un gruppo EAU. Le linee guida 2026 riportano una tabella dedicata ai fattori prognostici nelle varianti.</p></div>';
@@ -326,7 +344,7 @@ function render(){
     const extra=[];
     if(d.pcis&&k==='H')extra.push('Il CIS non si eradica con la sola endoscopia: proporre BCG endovescicale o cistectomia radicale.');
     if(d.vh1)extra.push('CIS dell\'uretra prostatica: se si preserva la vescica, TURP seguita da BCG endovescicale (debole).');
-    mh=planCard(k,extra,'');
+    ph=planCard(k,extra,'');mh='<p class="empty">Questi modelli non si applicano alle assegnazioni dirette.</p>';
   }else{
     const miss=['age','rec','num','big','stage','cis'].filter(x=>d[x]===undefined);
     const sys=[['2004',d.g04],['1973',d.g73]].filter(x=>x[1]);
@@ -350,20 +368,21 @@ function render(){
       const top=res.map(r=>r.k).sort((a,b)=>K.indexOf(b)-K.indexOf(a))[0];
       const lowTa=d.stage==='Ta'&&(d.g04?d.g04==='LG':d.g73==='G1');
       const rt=reTurbt({cmp:d.cmp,mus:d.mus,stage:d.stage,lowTa,pcis:false});
-      mh=planCard(top,[],turbtBox(d,lowTa))+models(d,mx);
+      ph=planCard(top,[],turbtBox(d,lowTa));mh=models(d,mx);
       summary+='\nGestione EAU 2026 (gruppo '+G[top].toLowerCase()+'): '+PLAN[top].t[0]+(rt.length?' Seconda TURBT entro 2–6 settimane ('+rt.join(', ')+').':'');
     }
   }
-  out.innerHTML=html;more.innerHTML=mh||'<p class="empty">Le stime di recidiva e le raccomandazioni compaiono quando i dati sono completi.</p>';
+  out.innerHTML=html;plan.innerHTML=ph||'<p class="empty">Le raccomandazioni compaiono quando i dati sono completi.</p>';more.innerHTML=mh||'<p class="empty">Le stime compaiono quando i dati sono completi.</p>';
   bar.textContent=bt;if(!bt)bar.classList.remove('show');
   document.querySelectorAll('#pt tr[data-k]').forEach(tr=>tr.classList.toggle('on',on.includes(tr.dataset.s+tr.dataset.k)));
 }
 document.getElementById('pt').innerHTML='<thead><tr><th>Gruppo</th><th class="n">1 anno</th><th class="n">5 anni</th><th class="n">10 anni</th></tr></thead><tbody>'+['2004','1973'].map(s=>'<tr class="sub"><th colspan="4">'+SYS[s]+'</th></tr>'+K.map(k=>'<tr data-s="'+s+'" data-k="'+k+'"><td><span class="dot" style="--c:var('+C[k]+')"></span>'+G[k]+'</td>'+P[s][k].map(v=>'<td class="n">'+it(v[0])+'%<small>'+it(v[1])+'–'+it(v[2])+'</small></td>').join('')+'</tr>').join('')).join('')+'</tbody>';
-f.addEventListener('change',render);
+document.addEventListener('change',e=>{if(e.target.form===f)render()}); // the sex field lives outside <form>, linked by form="f"
 document.getElementById('ex').onclick=()=>{write(EX);render()};
 document.getElementById('clr').onclick=()=>{write({});render()};
 document.getElementById('copy').onclick=async e=>{const b=e.currentTarget;if(!summary)return;try{await navigator.clipboard.writeText(summary);b.textContent='Copiato'}catch(err){b.textContent='Copia non consentita'}setTimeout(()=>b.textContent='Copia il risultato',1800)};
 const io=new IntersectionObserver(es=>{bar.classList.toggle('show',!es[0].isIntersecting&&!!bar.textContent)});io.observe(out);
+for(const x of document.querySelectorAll('details')){try{x.open=localStorage.getItem('nmibc-'+x.id)==='1'}catch(e){}x.addEventListener('toggle',()=>{try{localStorage.setItem('nmibc-'+x.id,x.open?'1':'0')}catch(e){}})}
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 write(saved&&Object.keys(saved).length?saved:EX);render();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
