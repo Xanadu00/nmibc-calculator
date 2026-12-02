@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcolatore rischio NMIBC</title>
+<meta name="theme-color" content="#3d2b7a">
+<meta name="description" content="Gruppo di rischio EAU 2021 e probabilità di progressione del NMIBC a 1, 5 e 10 anni.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NMIBC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: clinical tool for urologists, calm and exact
+   IDEA a pathology report slip stained in H&E: hematoxylin violet leads, eosin pink marks risk
+   PICTURE the live result: risk group large, a four-step ladder and 1/5/10-year progression bars with 95% CI
+   COLOUR white / night violet ground, hematoxylin ink, eosin accent, violet-to-eosin ramp for the four groups
+   TYPE Public Sans throughout, weights for contrast
+   LAYOUT laptop: inputs left, sticky result right; phone: title, result, inputs, slim sticky bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141020);--ink:light-dark(#21183a,#efe9f8);--mu:light-dark(#5b5270,#b4a9c7);--ln:light-dark(#e4ddee,#2f2643);--pn:light-dark(#f6f2fb,#1c1629);--hem:light-dark(#3d2b7a,#b3a6f3);--eos:light-dark(#c92a65,#ff6f9e);--g0:light-dark(#7566c2,#b3a7ee);--g1:light-dark(#5a3fb8,#9b86f2);--g2:light-dark(#c2336c,#ff6f9e);--g3:light-dark(#7d0c3c,#ff3d7f);--warn:light-dark(#fff4d6,#3a2f12);--wink:light-dark(#5c4100,#f3d98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--hem);color:var(--bg);padding-block:clamp(22px,3vw,40px)}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:62ch;opacity:.9}
+h2{font-size:22px;line-height:1.2;margin:0 0 14px;letter-spacing:-.01em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,44px);align-items:start}
+form{display:grid;gap:14px}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:700;font-size:15px;margin-bottom:6px;padding:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{flex:1 1 auto;min-height:44px;display:flex;align-items:center;justify-content:center;padding:8px 14px;border:1.5px solid var(--ln);border-radius:10px;background:var(--pn);cursor:pointer;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s}
+.seg label:hover{border-color:var(--hem)}
+.seg input:checked+label{background:var(--hem);border-color:var(--hem);color:var(--bg)}
+.seg input:focus-visible+label,.chk input:focus-visible,button:focus-visible{outline:3px solid var(--eos);outline-offset:2px}
+.seg input:disabled+label{opacity:.4;cursor:not-allowed}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.box{border:1.5px solid var(--ln);border-radius:14px;padding:14px 16px;background:var(--pn)}
+.box>legend{float:left;width:100%}
+.chk{display:flex;gap:10px;align-items:flex-start;min-height:36px;padding:4px 0;cursor:pointer;font-size:15px;clear:both}
+.chk input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--eos)}
+.chk b{font-weight:600}
+.hint{font-size:13px;color:var(--mu);margin:4px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--hem);background:var(--bg);color:var(--hem);cursor:pointer}
+button.pri{background:var(--hem);color:var(--bg)}
+#out{position:sticky;top:16px;display:grid;gap:16px}
+.card{border:1.5px solid var(--ln);border-radius:16px;padding:18px 20px;background:var(--bg)}
+.sys{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mu);font-weight:600}
+.grp{font-size:clamp(40px,5.5vw,64px);font-weight:800;line-height:1;letter-spacing:-.03em;margin:6px 0 4px}
+.rule{margin:0 0 14px;font-size:15px}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:16px}
+.ladder div{padding:8px 8px 6px;border-radius:8px;background:var(--pn);font-size:13px;line-height:1.25;border-top:4px solid var(--c)}
+.ladder div.on{background:var(--c);color:var(--bg);font-weight:700}
+.ladder span{display:block;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:center}
+.bars .lab{font-size:14px;font-weight:600;white-space:nowrap}
+.trk{position:relative;height:22px;background:var(--pn);border-radius:6px;overflow:hidden}
+.ci{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--c) 28%,transparent)}
+.pt{position:absolute;left:0;top:5px;bottom:5px;background:var(--c);border-radius:0 4px 4px 0;transition:width .35s ease}
+.val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.val b{font-size:18px}
+.axis{grid-column:2;display:flex;justify-content:space-between;font-size:13px;color:var(--mu);margin-top:-4px}
+.note{background:var(--warn);color:var(--wink);border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0 0}
+.empty{color:var(--mu);font-size:16px;margin:0}
+.ref{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td small{color:var(--mu);display:block;font-size:13px}
+tr.sub th{background:var(--pn);font-size:13px}
+tr.on td{background:color-mix(in srgb,var(--eos) 12%,transparent);font-weight:700}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+.comp li{margin-bottom:6px}
+footer{font-size:14px;color:var(--mu);border-top:1px solid var(--ln)}
+footer a{color:var(--hem)}
+#bar{display:none}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}#out{position:static;order:-1}.ref{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}.ladder div{font-size:12px;padding:6px 5px}table{font-size:13px}th,td{padding:6px 4px}
+#bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;gap:12px;justify-content:space-between;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--hem);color:var(--bg);font-weight:700;font-size:15px;transform:translateY(110%);transition:transform .2s}
+#bar.show{transform:none}body{padding-bottom:64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Calcolatore rischio NMIBC</h1>
+<p>Gruppo di rischio prognostico EAU 2021 e probabilità di progressione a malattia muscolo-invasiva a 1, 5 e 10 anni dopo TURBT, con grading WHO 2004/2016 e/o WHO 1973.</p>
+</div></header>
+
+<main class="band"><div class="wrap main">
+<form id="f" autocomplete="off">
+<fieldset class="box"><legend>Assegnazione diretta</legend>
+<label class="chk"><input type="checkbox" id="vh1" name="vh1"><span><b>CIS dell'uretra prostatica</b></span></label>
+<label class="chk"><input type="checkbox" id="vh2" name="vh2"><span><b>Invasione linfovascolare</b></span></label>
+<label class="chk"><input type="checkbox" id="vh3" name="vh3"><span><b>Variante istologica</b> micropapillare, plasmocitoide, sarcomatoide o neuroendocrina</span></label>
+<label class="chk"><input type="checkbox" id="oth" name="oth"><span><b>Altra variante istologica</b></span></label>
+<label class="chk"><input type="checkbox" id="pcis" name="pcis"><span><b>CIS primario isolato</b>, senza tumore papillare</span></label>
+<p class="hint">Se nessuna voce è selezionata il gruppo si calcola dai fattori sotto.</p>
+</fieldset>
+
+<div class="pair">
+<fieldset><legend>Età</legend><div class="seg">
+<input type="radio" name="age" id="age0" value="0"><label for="age0">≤ 70 anni</label>
+<input type="radio" name="age" id="age1" value="1"><label for="age1">&gt; 70 anni</label></div></fieldset>
+<fieldset><legend>Stato del tumore</legend><div class="seg">
+<input type="radio" name="rec" id="rec0" value="0"><label for="rec0">Primario</label>
+<input type="radio" name="rec" id="rec1" value="1"><label for="rec1">Recidivo</label></div></fieldset>
+<fieldset><legend>Numero di tumori</legend><div class="seg">
+<input type="radio" name="mult" id="mult0" value="0"><label for="mult0">Singolo</label>
+<input type="radio" name="mult" id="mult1" value="1"><label for="mult1">Multipli</label></div></fieldset>
+<fieldset><legend>Diametro massimo</legend><div class="seg">
+<input type="radio" name="big" id="big0" value="0"><label for="big0">&lt; 3 cm</label>
+<input type="radio" name="big" id="big1" value="1"><label for="big1">≥ 3 cm</label></div></fieldset>
+<fieldset><legend>Stadio</legend><div class="seg">
+<input type="radio" name="stage" id="stTa" value="Ta"><label for="stTa">Ta</label>
+<input type="radio" name="stage" id="stT1" value="T1"><label for="stT1">T1</label></div></fieldset>
+<fieldset><legend>CIS concomitante</legend><div class="seg">
+<input type="radio" name="cis" id="cis0" value="0"><label for="cis0">No</label>
+<input type="radio" name="cis" id="cis1" value="1"><label for="cis1">Sì</label></div></fieldset>
+</div>
+<fieldset><legend>Grado WHO 2004/2016</legend><div class="seg">
+<input type="radio" name="g04" id="g04n" value=""><label for="g04n">Non disponibile</label>
+<input type="radio" name="g04" id="g04l" value="LG"><label for="g04l">LMP-LG</label>
+<input type="radio" name="g04" id="g04h" value="HG"><label for="g04h">HG</label></div></fieldset>
+<fieldset><legend>Grado WHO 1973</legend><div class="seg">
+<input type="radio" name="g73" id="g73n" value=""><label for="g73n">Non disponibile</label>
+<input type="radio" name="g73" id="g731" value="G1"><label for="g731">G1</label>
+<input type="radio" name="g73" id="g732" value="G2"><label for="g732">G2</label>
+<input type="radio" name="g73" id="g733" value="G3"><label for="g733">G3</label></div>
+<p class="hint">Basta un sistema di grading. Con entrambi i risultati sono mostrati affiancati.</p></fieldset>
+<div class="btns"><button type="button" class="pri" id="copy">Copia il risultato</button><button type="button" id="ex">Caso di esempio</button><button type="button" id="clr">Cancella</button></div>
+<p class="hint">All'apertura è caricato un caso di esempio: T1 HG/G3 primario, singolo, ≥ 3 cm, età &gt; 70, senza CIS.</p>
+</form>
+
+<section id="out" aria-live="polite"></section>
+</div></main>
+
+<section class="band" style="background:var(--pn)"><div class="wrap ref">
+<div>
+<h2>Probabilità di progressione dopo TURBT</h2>
+<div class="scroll"><table id="pt"></table></div>
+<p class="hint">Stime per pazienti senza BCG di induzione o mantenimento. Esclusi dalla coorte di derivazione: varianti istologiche, LVI, CIS dell'uretra prostatica, CIS primario e tumori recidivi. Nelle coorti trattate con BCG la progressione osservata è più bassa, soprattutto nei gruppi alto e molto alto.</p>
+</div>
+<div>
+<h2>Composizione dei gruppi EAU 2021</h2>
+<p class="hint" style="margin:0 0 10px">Fattori di rischio aggiuntivi: età &gt; 70 anni, tumori papillari multipli, diametro ≥ 3 cm. LG comprende anche PUNLMP. LG/G1 = LG o G1, LG/G2 = LG o G2, HG/G3 = HG o G3.</p>
+<ul class="comp">
+<li><span class="dot" style="--c:var(--g0)"></span><b>Basso</b>: primario, singolo, Ta/T1 LG/G1, &lt; 3 cm, senza CIS, età ≤ 70; oppure primario Ta LG/G1 senza CIS con al massimo 1 fattore di rischio.</li>
+<li><span class="dot" style="--c:var(--g1)"></span><b>Intermedio</b>: senza CIS e non compreso negli altri gruppi. I recidivi non possono essere a basso rischio.</li>
+<li><span class="dot" style="--c:var(--g2)"></span><b>Alto</b>: tutti i T1 HG/G3 senza CIS e tutti i CIS (salvo molto alto); Ta LG/G2 o T1 G1 senza CIS con 3 fattori; Ta HG/G3 o T1 LG senza CIS con ≥ 2 fattori; T1 G2 senza CIS con ≥ 1 fattore.</li>
+<li><span class="dot" style="--c:var(--g3)"></span><b>Molto alto</b>: Ta HG/G3 + CIS con 3 fattori; T1 G2 + CIS con ≥ 2 fattori; T1 HG/G3 + CIS con ≥ 1 fattore; T1 HG/G3 senza CIS con 3 fattori. Inoltre CIS dell'uretra prostatica, LVI, varianti micropapillare, plasmocitoide, sarcomatoide, neuroendocrina.</li>
+</ul>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>Strumento di supporto alla decisione: non sostituisce il giudizio clinico né considera valori e preferenze del paziente. Ricostruzione indipendente delle tabelle EAU, non affiliata a EAU né a nmibc.net.</p>
+<p>Fonti: Sylvester RJ et al., Eur Urol 2021;79:480–488 · <a href="https://uroweb.org/guidelines/non-muscle-invasive-bladder-cancer/chapter/predicting-disease-recurrence-and-progression">Linee guida EAU NMIBC, cap. 6 (tabelle 6.2 e 6.3)</a> · <a href="https://www.nmibc.net/it">nmibc.net</a></p>
+</div></footer>
+<div id="bar" aria-hidden="true"></div>
+
+<script>
+{
+const P={'2004':{L:[['0.06','0.01','0.43'],['0.93','0.49','1.7'],['3.7','2.3','5.9']],I:[['1.0','0.50','2.0'],['4.9','3.4','7.0'],['8.5','5.6','13']],H:[['3.5','2.4','5.2'],['9.6','7.4','12'],['14','11','18']],V:[['16','10','26'],['40','29','54'],['53','36','73']]},
+'1973':{L:[['0.12','0.02','0.82'],['0.57','0.21','1.5'],['3.0','1.5','6.3']],I:[['0.65','0.36','1.2'],['3.6','2.7','4.9'],['7.4','5.5','10']],H:[['3.8','2.6','5.7'],['11','8.1','14'],['14','10','19']],V:[['20','12','32'],['44','30','61'],['59','39','79']]}};
+const G={L:'Basso',I:'Intermedio',H:'Alto',V:'Molto alto'},K=['L','I','H','V'],C={L:'--g0',I:'--g1',H:'--g2',V:'--g3'};
+const SYS={'2004':'WHO 2004/2016','1973':'WHO 1973'},YR=['1 anno','5 anni','10 anni'];
+/*LOGIC*/
+function classify(gr,f){
+  const n=f.age+f.mult+f.big,T1=f.stage==='T1',Ta=!T1,hi=gr==='HG'||gr==='G3',lo1=gr==='LG'||gr==='G1';
+  const tum=f.stage+' '+gr,rf=n+(n===1?' fattore':' fattori')+' di rischio';
+  if(f.cis){
+    if(Ta&&hi&&n===3)return['V',tum+' + CIS con tutti e 3 i fattori di rischio'];
+    if(T1&&gr==='G2'&&n>=2)return['V','T1 G2 + CIS con ≥ 2 fattori di rischio'];
+    if(T1&&hi&&n>=1)return['V',tum+' + CIS con ≥ 1 fattore di rischio'];
+    return['H','CIS concomitante ('+tum+', '+rf+'): criteri del molto alto non soddisfatti'];
+  }
+  if(T1&&hi)return n===3?['V',tum+' senza CIS con tutti e 3 i fattori di rischio']:['H',tum+' senza CIS con '+rf];
+  if(!f.rec&&lo1){
+    if(n===0)return['L','Primario, singolo, '+tum+', < 3 cm, senza CIS, età ≤ 70'];
+    if(Ta&&n===1)return['L','Primario '+tum+' senza CIS con 1 solo fattore di rischio'];
+  }
+  if(n===3&&((Ta&&(gr==='LG'||gr==='G2'))||(T1&&gr==='G1')))return['H',tum+' senza CIS con tutti e 3 i fattori di rischio'];
+  if(n>=2&&((Ta&&hi)||(T1&&gr==='LG')))return['H',tum+' senza CIS con ≥ 2 fattori di rischio'];
+  if(n>=1&&T1&&gr==='G2')return['H','T1 G2 senza CIS con ≥ 1 fattore di rischio'];
+  if(f.rec&&lo1&&(n===0||(Ta&&n===1)))return['I','Recidivo: i criteri del basso rischio valgono solo per i tumori primari'];
+  return['I',tum+' senza CIS con '+rf+': nessun criterio di basso, alto o molto alto'];
+}
+/*END*/
+const f=document.getElementById('f'),out=document.getElementById('out'),bar=document.getElementById('bar'),KEY='nmibc-calc-v1';
+const EX={age:'1',rec:'0',mult:'0',big:'1',stage:'T1',cis:'0',g04:'HG',g73:'G3'};
+const it=s=>s.replace('.',',');
+const read=()=>{const d={};for(const el of f.elements){if(!el.name)continue;if(el.type==='checkbox')d[el.name]=el.checked;else if(el.checked)d[el.name]=el.value}return d};
+const write=d=>{for(const el of f.elements){if(!el.name)continue;if(el.type==='checkbox')el.checked=!!d[el.name];else el.checked=d[el.name]===el.value}};
+let summary='';
+const bars=(k,s)=>'<div class="bars" style="--c:var('+C[k]+')">'+P[s][k].map((v,i)=>'<span class="lab">'+YR[i]+'</span><div class="trk" role="img" aria-label="'+YR[i]+': '+it(v[0])+'%, IC 95% '+it(v[1])+'–'+it(v[2])+'%"><div class="ci" style="left:'+(v[1]/80*100)+'%;width:'+((v[2]-v[1])/80*100)+'%"></div><div class="pt" style="width:'+Math.max(v[0]/80*100,.6)+'%"></div></div><span class="val"><b>'+it(v[0])+'%</b> <small>('+it(v[1])+'–'+it(v[2])+')</small></span>').join('')+'<div class="axis"><span>0%</span><span>20%</span><span>40%</span><span>60%</span><span>80%</span></div></div>';
+const ladder=(k,s)=>'<div class="ladder">'+K.map(x=>'<div class="'+(x===k?'on':'')+'" style="--c:var('+C[x]+')">'+G[x]+(s?'<span>'+it(P[s][x][1][0])+'% a 5 a</span>':'')+'</div>').join('')+'</div>';
+function render(){
+  const d=read();
+  const hide=d.pcis&&!d.vh1&&!d.vh2&&!d.vh3&&!d.oth;
+  for(const n of['mult','big','stage','cis','g04','g73'])for(const el of f.elements[n])el.disabled=hide;
+  try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
+  let html='',bt='',on=[];
+  const direct=d.vh1||d.vh2||d.vh3?['V','Assegnazione diretta: '+[d.vh1&&'CIS dell\'uretra prostatica',d.vh2&&'invasione linfovascolare',d.vh3&&'variante istologica ad alto rischio'].filter(Boolean).join(', ')]:d.oth?['X']:d.pcis?['H','CIS primario isolato: alto rischio per definizione']:null;
+  if(direct&&direct[0]==='X'){
+    html='<div class="card"><div class="sys"><span>Assegnazione diretta</span></div><div class="grp" style="color:var(--mu)">Non classificabile</div><p class="rule">Per le varianti istologiche diverse da micropapillare, plasmocitoide, sarcomatoide e neuroendocrina i dati sono insufficienti per assegnare un gruppo EAU.</p></div>';
+    summary='NMIBC (EAU 2021): altra variante istologica, dati insufficienti per la classificazione.';bt='Non classificabile';
+  }else if(direct){
+    const k=direct[0];
+    html='<div class="card" style="--c:var('+C[k]+')"><div class="sys"><span>Assegnazione diretta</span></div><div class="grp" style="color:var(--c)">'+G[k]+'</div><p class="rule">'+direct[1]+'.</p>'+ladder(k)+'<p class="note">Questi pazienti erano esclusi dalla coorte di derivazione: le probabilità di progressione delle tabelle EAU non si applicano.</p></div>';
+    summary='NMIBC (EAU 2021): gruppo '+G[k]+'. '+direct[1]+'.';bt='Rischio '+G[k].toLowerCase();
+  }else{
+    const miss=['age','rec','mult','big','stage','cis'].filter(x=>d[x]===undefined);
+    const sys=[['2004',d.g04],['1973',d.g73]].filter(x=>x[1]);
+    if(miss.length||!sys.length){
+      html='<div class="card"><div class="grp" style="font-size:32px;color:var(--mu)">In attesa dei dati</div><p class="empty">Completa età, stato, numero, diametro, stadio, CIS e almeno un grado per vedere il gruppo di rischio.</p></div>';
+      summary='';
+    }else{
+      const fx={age:+d.age,rec:d.rec==='1',mult:+d.mult,big:+d.big,stage:d.stage,cis:d.cis==='1'};
+      const desc=[d.rec==='1'?'recidivo':'primario',d.stage,d.cis==='1'?'con CIS':'senza CIS',d.mult==='1'?'multiplo':'singolo',d.big==='1'?'≥ 3 cm':'< 3 cm',d.age==='1'?'età > 70':'età ≤ 70'].join(', ');
+      const res=sys.map(([s,g])=>{const[k,rule]=classify(g,fx);return{s,g,k,rule}});
+      on=res.map(r=>r.s+r.k);
+      html=res.map(r=>'<div class="card" style="--c:var('+C[r.k]+')"><div class="sys"><span>'+SYS[r.s]+' · '+(r.g==='LG'?'LMP-LG':r.g)+'</span><span>'+(fx.age+fx.mult+fx.big)+'/3 fattori</span></div><div class="grp" style="color:var(--c)">'+G[r.k]+'</div><p class="rule">'+r.rule+'.</p>'+ladder(r.k,r.s)+bars(r.k,r.s)+'</div>').join('');
+      const notes=[];
+      if((d.g04==='HG'&&d.g73==='G1')||(d.g04==='LG'&&d.g73==='G3'))notes.push('Gradi incoerenti tra i due sistemi ('+d.g04+' con '+d.g73+'): ricontrolla il referto istologico.');
+      if(res.length===2&&res[0].k!==res[1].k)notes.push('I due sistemi assegnano gruppi diversi: per il paziente usa un solo sistema di grading.');
+      if(fx.rec)notes.push('Tumore recidivo: la coorte di derivazione comprendeva solo tumori primari, le probabilità vanno lette con cautela.');
+      html+=notes.map(n=>'<p class="note" style="margin:0">'+n+'</p>').join('');
+      summary='NMIBC, '+desc+'.\n'+res.map(r=>SYS[r.s]+' ('+r.g+'): gruppo EAU 2021 '+G[r.k]+'. Progressione '+P[r.s][r.k].map((v,i)=>YR[i]+' '+it(v[0])+'% ('+it(v[1])+'–'+it(v[2])+')').join(', ')+'.').join('\n')+'\nStime EAU senza BCG (Sylvester, Eur Urol 2021).';
+      bt=res.map(r=>(res.length>1?(r.s==='2004'?'04: ':'73: '):'')+G[r.k]+' · '+it(P[r.s][r.k][1][0])+'% a 5 a').join('   ');
+    }
+  }
+  out.innerHTML=html;bar.textContent=bt;if(!bt)bar.classList.remove('show');
+  document.querySelectorAll('#pt tr[data-k]').forEach(tr=>tr.classList.toggle('on',on.includes(tr.dataset.s+tr.dataset.k)));
+}
+document.getElementById('pt').innerHTML='<thead><tr><th>Gruppo</th><th class="n">1 anno</th><th class="n">5 anni</th><th class="n">10 anni</th></tr></thead><tbody>'+['2004','1973'].map(s=>'<tr class="sub"><th colspan="4">'+SYS[s]+'</th></tr>'+K.map(k=>'<tr data-s="'+s+'" data-k="'+k+'"><td><span class="dot" style="--c:var('+C[k]+')"></span>'+G[k]+'</td>'+P[s][k].map(v=>'<td class="n">'+it(v[0])+'%<small>'+it(v[1])+'–'+it(v[2])+'</small></td>').join('')+'</tr>').join('')).join('')+'</tbody>';
+f.addEventListener('change',render);
+document.getElementById('ex').onclick=()=>{write(EX);render()};
+document.getElementById('clr').onclick=()=>{write({});render()};
+document.getElementById('copy').onclick=async e=>{const b=e.currentTarget;if(!summary)return;try{await navigator.clipboard.writeText(summary);b.textContent='Copiato'}catch(err){b.textContent='Copia non consentita'}setTimeout(()=>b.textContent='Copia il risultato',1800)};
+const io=new IntersectionObserver(es=>{bar.classList.toggle('show',!es[0].isIntersecting&&!!bar.textContent)});io.observe(out);
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+write(saved&&Object.keys(saved).length?saved:EX);render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

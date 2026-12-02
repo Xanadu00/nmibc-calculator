@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#3d2b7a"/>
+  <!-- four risk groups as ascending bars, kept inside the maskable safe zone -->
+  <rect x="136" y="300" width="50" height="76" rx="10" fill="#b3a7ee"/>
+  <rect x="200" y="252" width="50" height="124" rx="10" fill="#9b86f2"/>
+  <rect x="264" y="196" width="50" height="180" rx="10" fill="#ff6f9e"/>
+  <rect x="328" y="136" width="50" height="240" rx="10" fill="#ff3d7f"/>
+  <rect x="128" y="388" width="258" height="10" rx="5" fill="#efe9f8"/>
+</svg>
