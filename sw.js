@@ -1,5 +1,5 @@
 // Offline support: app shell cached on install, network-first so updates arrive when online.
-const CACHE = 'nmibc-v3';
+const CACHE = 'nmibc-v4';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

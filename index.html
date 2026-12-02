@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calcolatore rischio NMIBC</title>
-<meta name="theme-color" content="#3d2b7a">
+<meta name="theme-color" content="#eef1fd">
 <meta name="description" content="Gruppo di rischio EAU 2021, progressione e recidiva (EORTC, CUETO, EORTC-BCG) e gestione del NMIBC secondo le linee guida EAU.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -15,24 +15,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: clinical tool for urologists, calm and exact
-   IDEA a pathology report slip stained in H&E: hematoxylin violet leads, eosin pink marks risk
+   IDEA a clean clinical report form: pale periwinkle header, white sheet, risk shown with a teal-amber-orange-rose ramp
    PICTURE the live result: risk group large, a four-step ladder and progression bars with 95% CI
-   COLOUR white / night violet ground, hematoxylin ink, eosin accent, violet-to-eosin ramp for the four groups
+   COLOUR white ground, pale periwinkle header, periwinkle accent, coral for progression, light tints for selections
    TYPE Public Sans throughout, weights for contrast
-   LAYOUT laptop: inputs left, sticky EAU result right, model and management cards in a band below; phone: title, result, inputs, cards, slim sticky bar */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141020);--ink:light-dark(#21183a,#efe9f8);--mu:light-dark(#5b5270,#b4a9c7);--ln:light-dark(#e4ddee,#2f2643);--pn:light-dark(#f6f2fb,#1c1629);--hem:light-dark(#3d2b7a,#b3a6f3);--eos:light-dark(#c92a65,#ff6f9e);--g0:light-dark(#7566c2,#b3a7ee);--g1:light-dark(#5a3fb8,#9b86f2);--g2:light-dark(#c2336c,#ff6f9e);--g3:light-dark(#7d0c3c,#ff3d7f);--warn:light-dark(#fff4d6,#3a2f12);--wink:light-dark(#5c4100,#f3d98a);--ok:light-dark(#eef6f1,#16261d);--okk:light-dark(#1f5135,#a9dcbc)}
+   LAYOUT one centred column: inputs, then result, then management and folded extras; slim sticky bar while the result is off screen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15161d);--ink:light-dark(#1f2430,#eceef5);--mu:light-dark(#5f6577,#a9aebf);--ln:light-dark(#e3e6ef,#2b2d3a);--pn:light-dark(#f6f7fb,#1c1e28);--hd:light-dark(#eef1fd,#1d2034);--hem:light-dark(#4f5fd0,#9aa6f5);--hemt:light-dark(#eceffe,#262b4a);--hemk:light-dark(#2f3b99,#ccd3ff);--eos:light-dark(#e0775a,#f2a189);--g0:light-dark(#2b9586,#5fd0c0);--g1:light-dark(#b7800f,#f2c25b);--g2:light-dark(#dc6431,#f59a6f);--g3:light-dark(#c8344f,#f27a8f);--warn:light-dark(#fff6df,#352c14);--wink:light-dark(#6a4b00,#f3d98a);--ok:light-dark(#ecf7f3,#14261f);--okk:light-dark(#1d5a49,#a6dfcd)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header.band{background:var(--hem);color:var(--bg);padding-block:clamp(22px,3vw,40px)}
+.wrap{max-width:920px;margin:0 auto}
+header.band{background:var(--hd);color:var(--ink);padding-block:clamp(22px,3vw,40px);border-bottom:1px solid var(--ln)}
 h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
-header p{margin:0;max-width:66ch;opacity:.9}
+header p{margin:0;max-width:66ch;color:var(--mu)}
 h2{font-size:22px;line-height:1.2;margin:0 0 14px;letter-spacing:-.01em}
 h3{font-size:18px;line-height:1.25;margin:0}
-.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,44px);align-items:start}
+.main{display:grid;gap:28px}
 form{display:grid;gap:14px}
 fieldset{border:0;margin:0;padding:0;min-inline-size:0}
 .box .pair{clear:both}
@@ -42,7 +42,7 @@ legend small{font-weight:400;color:var(--mu)}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label{flex:1 1 auto;min-height:44px;display:flex;align-items:center;justify-content:center;padding:8px 12px;border:1.5px solid var(--ln);border-radius:10px;background:var(--pn);cursor:pointer;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s}
 .seg label:hover{border-color:var(--hem)}
-.seg input:checked+label{background:var(--hem);border-color:var(--hem);color:var(--bg)}
+.seg input:checked+label{background:var(--hemt);border-color:var(--hem);color:var(--hemk)}
 .seg input:focus-visible+label,.chk input:focus-visible,button:focus-visible{outline:3px solid var(--eos);outline-offset:2px}
 .seg input:disabled+label{opacity:.4;cursor:not-allowed}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
@@ -56,14 +56,15 @@ legend small{font-weight:400;color:var(--mu)}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--hem);background:var(--bg);color:var(--hem);cursor:pointer}
 button.pri{background:var(--hem);color:var(--bg)}
-#out{position:sticky;top:16px;display:grid;gap:16px}
+#out{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;align-items:start}
+#out .note{grid-column:1/-1}
 .card{border:1.5px solid var(--ln);border-radius:16px;padding:18px 20px;background:var(--bg)}
 .sys{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mu);font-weight:600}
 .grp{font-size:clamp(40px,5.5vw,64px);font-weight:800;line-height:1;letter-spacing:-.03em;margin:6px 0 4px}
 .rule{margin:0 0 14px;font-size:15px}
 .ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:16px}
 .ladder div{padding:8px 8px 6px;border-radius:8px;background:var(--pn);font-size:13px;line-height:1.25;border-top:4px solid var(--c)}
-.ladder div.on{background:var(--c);color:var(--bg);font-weight:700}
+.ladder div.on{background:color-mix(in srgb,var(--c) 16%,var(--bg));font-weight:700}
 .ladder span{display:block;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:center}
 .bars .lab{font-size:14px;font-weight:600;white-space:nowrap}
@@ -104,16 +105,17 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td small{color:var(--mu);display:block;font-size:13px}
 tr.sub th{background:var(--pn);font-size:13px}
-tr.on td{background:color-mix(in srgb,var(--eos) 12%,transparent);font-weight:700}
+tr.on td{background:var(--hemt);font-weight:700}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
 .comp li{margin-bottom:6px}
 footer{font-size:14px;color:var(--mu);border-top:1px solid var(--ln)}
 footer a{color:var(--hem)}
-#bar{display:none}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}#out{position:static;order:-1}.ref{grid-template-columns:minmax(0,1fr)}}
+#bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:center;text-align:center;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--hem);color:var(--bg);font-weight:700;font-size:15px;transform:translateY(110%);transition:transform .2s;cursor:pointer}
+#bar.show{transform:none}
+body{padding-bottom:64px}
+@media(max-width:860px){.ref{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.pair,.cols,.tri{grid-template-columns:minmax(0,1fr)}details>:not(summary){margin:0 12px 16px}summary{padding-left:16px}.ladder div{font-size:12px;padding:6px 5px}table{font-size:13px}th,td{padding:6px 4px}.card{padding:16px}
-#bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:center;text-align:center;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--hem);color:var(--bg);font-weight:700;font-size:15px;transform:translateY(110%);transition:transform .2s}
-#bar.show{transform:none}body{padding-bottom:64px}}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -179,10 +181,10 @@ footer a{color:var(--hem)}
 <input type="radio" name="mus" id="mus0" value="0"><label for="mus0">No</label></div></fieldset>
 </div></fieldset>
 <div class="btns"><button type="button" class="pri" id="copy">Copia il risultato</button><button type="button" id="ex">Caso di esempio</button><button type="button" id="clr">Cancella</button></div>
-<p class="hint">All'apertura è caricato un caso di esempio: uomo &gt; 70 anni, T1 HG/G3 primario, singolo, ≥ 3 cm, senza CIS, resezione completa con detrusore.</p>
+<p class="hint">«Caso di esempio» carica un uomo &gt; 70 anni con T1 HG/G3 primario, singolo, ≥ 3 cm, senza CIS, resezione completa con detrusore. A ogni apertura l'app riparte vuota.</p>
 </form>
 
-<section id="out" aria-live="polite"></section>
+<section aria-labelledby="rh"><h2 id="rh">Risultato</h2><div id="out" aria-live="polite"></div></section>
 </div></main>
 
 <section class="band" style="background:var(--pn)"><div class="wrap">
@@ -193,8 +195,8 @@ footer a{color:var(--hem)}
 <section class="band"><div class="wrap xs">
 <details id="xm"><summary>Altri modelli: recidiva e pazienti in BCG<small>EORTC 2006 · CUETO 2009 · EORTC 2016. Richiedono il grado WHO 1973.</small></summary>
 <fieldset class="sexf"><legend>Sesso <small>(solo CUETO)</small></legend><div class="seg">
-<input type="radio" form="f" name="sex" id="sexM" value="M"><label for="sexM">Maschio</label>
-<input type="radio" form="f" name="sex" id="sexF" value="F"><label for="sexF">Femmina</label></div></fieldset>
+<input type="radio" form="f" autocomplete="off" name="sex" id="sexM" value="M"><label for="sexM">Maschio</label>
+<input type="radio" form="f" autocomplete="off" name="sex" id="sexF" value="F"><label for="sexF">Femmina</label></div></fieldset>
 <div class="more" id="more"></div>
 <p class="hint">Nelle validazioni esterne EORTC e CUETO discriminano poco e tendono a sovrastimare il rischio, soprattutto nei pazienti ad alto rischio. Per la progressione il modello raccomandato dalle linee guida è EAU 2021.</p>
 </details>
@@ -223,7 +225,7 @@ footer a{color:var(--hem)}
 <p>Strumento di supporto alla decisione: non sostituisce il giudizio clinico né considera valori e preferenze del paziente. Ricostruzione indipendente delle tabelle pubblicate, non affiliata a EAU, EORTC, CUETO né a nmibc.net. I dati inseriti restano sul dispositivo.</p>
 <p>Fonti: Sylvester RJ et al., Eur Urol 2021;79:480–488 (EAU 2021) · Sylvester RJ et al., Eur Urol 2006;49:466–477 (EORTC) · Fernandez-Gomez J et al., J Urol 2009;182:2195–2203 (CUETO) · Cambier S et al., Eur Urol 2016;69:60–69 (EORTC-BCG, set di validazione) · <a href="https://uroweb.org/guidelines/non-muscle-invasive-bladder-cancer">Linee guida EAU NMIBC 2026</a>, capitoli 6–8 · <a href="https://www.nmibc.net/it">nmibc.net</a></p>
 </div></footer>
-<div id="bar" aria-hidden="true"></div>
+<div id="bar" aria-hidden="true" title="Vai al risultato"></div>
 
 <script>
 {
@@ -293,7 +295,7 @@ L:{t:['Una instillazione immediata di chemioterapia endovescicale dopo la TURBT 
 I:{t:['Chemioterapia endovescicale (schema ottimale non definito, al massimo 1 anno): prima scelta ragionevole nella maggior parte dei pazienti (forte).','In alternativa BCG a dose piena per 1 anno: induzione più 3 instillazioni settimanali a 3, 6 e 12 mesi (forte).','Scegliere in base al rischio individuale di recidiva e progressione, all\'efficacia e agli effetti collaterali.'],f:['Cistoscopia a 3 mesi, poi schema intermedio individualizzato (debole); la tab. 8.2 indica ogni 6 mesi per 2 anni, poi annuale.','Se il tumore è HG/G3, seguire lo schema dell\'alto rischio.']},
 H:{t:['BCG a dose piena per 1–3 anni: induzione più 3 instillazioni settimanali a 3, 6, 12, 18, 24, 30 e 36 mesi, discutendo la cistectomia radicale immediata (forte).','Discussione in riunione multidisciplinare (forte).','Nei pazienti BCG-naïve selezionati discutere benefici e rischi dell\'aggiunta di sasanlimab o durvalumab al BCG con mantenimento (forte, novità 2026).'],f:FUH},
 V:{t:['Proporre la cistectomia radicale oppure BCG a dose piena per 1–3 anni, in particolare se il paziente rifiuta o non è candidabile alla chirurgia (forte).','Discussione in riunione multidisciplinare (forte).'],f:FUH}};
-const f=document.getElementById('f'),out=document.getElementById('out'),more=document.getElementById('more'),plan=document.getElementById('plan'),bar=document.getElementById('bar'),KEY='nmibc-calc-v2';
+const f=document.getElementById('f'),out=document.getElementById('out'),more=document.getElementById('more'),plan=document.getElementById('plan'),bar=document.getElementById('bar'),KEY='nmibc-calc-v2'; // legacy key, only cleared
 const EX={age:'c',sex:'M',rec:'0',num:'1',big:'1',stage:'T1',cis:'0',g04:'HG',g73:'G3',cmp:'1',mus:'1'};
 const it=s=>String(s).replace('.',',');
 const read=()=>{const d={};for(const el of f.elements){if(!el.name)continue;if(el.type==='checkbox')d[el.name]=el.checked;else if(el.checked)d[el.name]=el.value}return d};
@@ -331,7 +333,6 @@ function render(){
   const d=read();
   const hide=d.pcis&&!d.vh1&&!d.vh2&&!d.vh3&&!d.oth;
   for(const n of['num','big','stage','cis','g04','g73','cmp','mus'])for(const el of f.elements[n])el.disabled=hide;
-  try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
   let html='',bt='',on=[],mh='',ph='';
   const direct=d.vh1||d.vh2||d.vh3?['V','Assegnazione diretta: '+[d.vh1&&'CIS dell\'uretra prostatica',d.vh2&&'invasione linfovascolare',d.vh3&&'variante istologica ad alto rischio'].filter(Boolean).join(', ')]:d.oth?['X']:d.pcis?['H','CIS primario isolato: alto rischio per definizione']:null;
   if(direct&&direct[0]==='X'){
@@ -382,9 +383,12 @@ document.getElementById('ex').onclick=()=>{write(EX);render()};
 document.getElementById('clr').onclick=()=>{write({});render()};
 document.getElementById('copy').onclick=async e=>{const b=e.currentTarget;if(!summary)return;try{await navigator.clipboard.writeText(summary);b.textContent='Copiato'}catch(err){b.textContent='Copia non consentita'}setTimeout(()=>b.textContent='Copia il risultato',1800)};
 const io=new IntersectionObserver(es=>{bar.classList.toggle('show',!es[0].isIntersecting&&!!bar.textContent)});io.observe(out);
-for(const x of document.querySelectorAll('details')){try{x.open=localStorage.getItem('nmibc-'+x.id)==='1'}catch(e){}x.addEventListener('toggle',()=>{try{localStorage.setItem('nmibc-'+x.id,x.open?'1':'0')}catch(e){}})}
-let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-write(saved&&Object.keys(saved).length?saved:EX);render();
+// nothing is stored: every visit starts from an empty form with the panels closed
+const reset=()=>{write({});for(const x of document.querySelectorAll('details'))x.open=false;render()};
+bar.onclick=()=>out.scrollIntoView({behavior:'smooth',block:'start'});
+addEventListener('pageshow',e=>{if(e.persisted)reset()});
+reset();
+try{localStorage.removeItem('nmibc-calc-v1');localStorage.removeItem(KEY);localStorage.removeItem('nmibc-xm');localStorage.removeItem('nmibc-xr')}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
